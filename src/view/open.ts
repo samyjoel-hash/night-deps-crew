@@ -8,8 +8,8 @@ const SCRIPT = `on run argv
     activate
     set live to do script (item 1 of argv)
     set custom title of live to item 2 of argv
-    set left to (item 3 of argv) as integer
-    set bounds of (first window whose tabs contains live) to {left, 40, left + 560, 860}
+    set leftEdge to (item 3 of argv) as integer
+    set bounds of front window to {leftEdge, 40, leftEdge + 560, 860}
   end tell
 end run`;
 

@@ -1,6 +1,6 @@
 // Starts the night: npm run night, or npm run test-night. If the crew process dies, it is started again and goes on
 // from its last saved step. Ctrl+C stops the crew for good; the same command later goes on with the same night.
-import { spawn } from "node:child_process";
+import { type ChildProcess, spawn } from "node:child_process";
 import { once } from "node:events";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -19,19 +19,26 @@ async function main(): Promise<number> {
   if (other) throw new Error(`The crew is already at work (process ${other.pid}).`);
 
   // Keeps the Mac awake for as long as this launcher lives.
-  spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { stdio: "ignore" }).on("error", () => {
-    console.error("caffeinate is not available, so this Mac may fall asleep.");
-  });
+  const awake = spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { stdio: "ignore" });
+  awake.on("error", () => console.error("caffeinate is not available, so this Mac may fall asleep."));
+  // It waits for this launcher, so this launcher must not wait for it.
+  awake.unref();
   let stopping = false;
-  process.on("SIGINT", () => {
-    stopping = true;
-  });
+  let crew: ChildProcess | undefined;
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
+    process.on(signal, () => {
+      if (stopping) return;
+      stopping = true;
+      crew?.kill(signal);
+    });
+  }
 
   let quickDeaths = 0;
   for (;;) {
     const began = Date.now();
     console.log(`${new Date().toISOString()} The crew is starting (${mode}).`);
     const child = spawn(process.execPath, [join(import.meta.dirname, "main.ts"), mode], { stdio: "inherit" });
+    crew = child;
     const [code, signal] = (await once(child, "exit")) as [number | null, string | null];
     if (code === 0) return 0;
     if (stopping) {
@@ -46,6 +53,7 @@ async function main(): Promise<number> {
     const pause = Math.min(60_000, 2_000 * 2 ** quickDeaths);
     console.log(`${new Date().toISOString()} The crew died (${signal ?? `exit ${code}`}). Starting it again in ${pause / 1_000} seconds.`);
     await sleep(pause);
+    if (stopping) return 130;
   }
 }
 
