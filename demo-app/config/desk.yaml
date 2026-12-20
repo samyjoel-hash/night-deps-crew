@@ -1,0 +1,7 @@
+name: Night Desk
+minClientVersion: 1.2.0
+slaHours:
+  urgent: 2
+  high: 8
+  normal: 24
+  low: 72
