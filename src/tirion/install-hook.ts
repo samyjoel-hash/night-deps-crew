@@ -19,9 +19,10 @@ function readRequest(raw: string): { tool: string; target: string } {
 
 const { tool, target } = readRequest(await text(process.stdin));
 const allowed = name !== "" && isAllowedInstall(target, { name, version });
-const message = allowed
-  ? "This is the install the task asks for."
-  : `Nobody can approve this tonight. The only network command allowed is: npm install ${name}@${version} --save-exact --ignore-scripts --no-fund --no-audit`;
+const refusal = name
+  ? `Run it alone, with nothing chained to it: npm install ${name}@${version} --save-exact --ignore-scripts --no-fund --no-audit`
+  : "This task needs no network and no new packages.";
+const message = allowed ? "This is the install the task asks for." : `Nobody can approve this tonight. ${refusal}`;
 if (decisionsFile) {
   appendFileSync(decisionsFile, `${JSON.stringify({ at: new Date().toISOString(), tool, target: target.slice(0, 500), allowed })}\n`);
 }
