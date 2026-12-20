@@ -1,3 +1,7 @@
+# Night crew: logs and reports of each night, and its working copies
+runs/
+.night/
+
 # Logs
 logs
 *.log
