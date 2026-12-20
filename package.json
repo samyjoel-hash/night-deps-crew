@@ -9,6 +9,9 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "night": "node src/start.ts night",
+    "test-night": "node src/start.ts test",
+    "pull-the-plug": "node src/pull-the-plug.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",
     "check": "npm run typecheck && npm test"

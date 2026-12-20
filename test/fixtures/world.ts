@@ -101,7 +101,9 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
   git(root, "push", "-q", "origin", "main");
 
   mkdirSync(bin);
-  for (const [name, script] of [["npm", FAKE_NPM], ["tirion", FAKE_TIRION]] as const) {
+  const fakeSay = 'require("node:fs").writeFileSync(process.argv[process.argv.indexOf("-o") + 1], process.argv.at(-1));';
+  const fakeInfo = 'console.log("estimated duration: 19.5 sec");';
+  for (const [name, script] of [["npm", FAKE_NPM], ["tirion", FAKE_TIRION], ["say", fakeSay], ["afinfo", fakeInfo]] as const) {
     writeFileSync(join(bin, name), `#!${process.execPath}\n${script}`);
     chmodSync(join(bin, name), 0o755);
   }
@@ -206,7 +208,7 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
     runCrew,
     nights: () => night().count,
     events: (): LogEvent[] => readLog(join(night().dir, "log.jsonl")),
-    logText: () => readFileSync(join(night().dir, "log.jsonl"), "utf8"),
+    nightFile: (file: string) => readFileSync(join(night().dir, file), "utf8"),
     mainFile: (file: string) => git(remote, "show", `main:${file}`),
     branches: () => git(remote, "branch", "--format=%(refname:short)").split("\n"),
   };

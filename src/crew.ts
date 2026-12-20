@@ -7,7 +7,9 @@ import { readJson, writeJson } from "./files.ts";
 import { NightLog } from "./log.ts";
 import { meteredModel } from "./model.ts";
 import { openNight, saveState, workShift } from "./night.ts";
+import { writeReport } from "./report/report.ts";
 import { secretsOf, type Settings } from "./settings.ts";
+import { Sonar } from "./sonar.ts";
 import { savedStep } from "./workflow.ts";
 
 export const lockFile = (root: string) => join(root, ".night", "crew.json");
@@ -20,6 +22,16 @@ export interface CrewLock extends ProcessId {
 export function runningCrew(root: string): CrewLock | undefined {
   const lock = readJson<CrewLock>(lockFile(root));
   return lock && isRunning(lock) ? lock : undefined;
+}
+
+/** The last look at main's quality gate. If SonarQube cannot be reached, the report uses Scout's last survey. */
+async function readMainGate({ settings, write }: Crew): Promise<void> {
+  try {
+    const { status, failed } = await new Sonar(settings.urls.sonar, settings.sonarToken, settings.sonarProject).mainGate();
+    write("scout", "gate.main", { status, failed });
+  } catch (error) {
+    write("scout", "gate.main.unread", { message: error instanceof Error ? error.message : String(error) });
+  }
 }
 
 /** Runs a whole night, or goes on with the one a crash interrupted. Returns the night's folder. */
@@ -48,6 +60,8 @@ export async function runNight(settings: Settings, model: ModelProvider): Promis
     });
     await workShift(crew, state);
     log.write("crew", "shift.ended", { tasks: Object.keys(state.settled).length });
+    await readMainGate(crew);
+    await writeReport(crew);
     state.finished = true;
     saveState(dir, state);
     return dir;

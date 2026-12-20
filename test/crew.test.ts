@@ -21,7 +21,11 @@ test("a quiet night: every update is repaired, checked, merged and cleaned up", 
   assert.deepEqual(world.branches(), ["main"]);
   const checks = world.events().filter((event) => event.kind === "check.finished" && event.task === "beta-2.0.0");
   assert.deepEqual(checks.map((event) => event.data.ok), [false, true]);
-  for (const secret of world.secrets) assert.ok(!world.logText().includes(secret));
+  for (const secret of world.secrets) assert.ok(!world.nightFile("log.jsonl").includes(secret));
+  const note = world.nightFile("handover.md");
+  assert.match(note, /A quiet one\.[\s\S]*beta 1\.0\.0 → 2\.0\.0 · fixes GHSA-beta · code repaired in app\.js \(\[pull request\]/);
+  assert.match(world.nightFile("handover.html"), /<audio controls src="handover\.m4a">/);
+  assert.equal(world.nightFile("handover.m4a"), "Good morning. 0 for you, 0 failed, 2 merged.");
 });
 
 test("killed just after a merge, before it heard back: the merge is not repeated", { timeout: MINUTE }, async (t) => {
