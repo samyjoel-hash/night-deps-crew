@@ -64,7 +64,7 @@ export function plainWords(facts: Facts): Words {
       "Good morning. This is Keeper, from the night crew, with the plain version, because the writer was not available.",
       facts.needs.length > 0 ? "Things that need you: {needs}." : "Nothing needs you.",
       "Merged: {merged}. Failed: {failed}. Left for later: {later}.",
-      "The shift ran for {runtime}, with {restarts} restarts.",
+      "The shift ran for {runtime}. Restarts: {restarts}.",
       "Links and reasons are in the written report. Enjoy your coffee.",
     ].join(" "),
   };

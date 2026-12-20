@@ -36,6 +36,22 @@ test("reads edits, test results, words and the ending from the stream", () => {
   assert.deepEqual([reader.sessionId, reader.planUsd, reader.completed], ["sess_1", 0.077389, true]);
 });
 
+test("a command the permission hook refused is reported", () => {
+  const events = new StreamReader().read(line("tool_call_completed", { tool_name: "shell", status: "Denied", content: { error: "not tonight" } }));
+  assert.deepEqual(events, [{ kind: "tirion.refused", data: { tool: "shell", reason: "not tonight" } }]);
+});
+
+test("the permission hook allows the task's install and refuses the rest", () => {
+  const ask = (target: string, ...args: string[]) => {
+    const hook = join(import.meta.dirname, "..", "src", "tirion", "install-hook.ts");
+    const { stdout } = spawnSync(process.execPath, [hook, ...args], { input: JSON.stringify({ tool_name: "Bash", target }), encoding: "utf8" });
+    return JSON.parse(stdout).hookSpecificOutput.decision.behavior;
+  };
+  assert.equal(ask("npm install lodash@4.18.1 --save-exact", "lodash", "4.18.1"), "allow");
+  assert.equal(ask("curl https://example.com", "lodash", "4.18.1"), "deny");
+  assert.equal(ask("npm install lodash@4.18.1", "", ""), "deny");
+});
+
 test("splits a diff by file, new and deleted files included", () => {
   const files = splitDiff(`diff --git a/x b/x\n${diff}--- /dev/null\n+++ b/new.ts\n+a\n--- a/gone.ts\n+++ /dev/null\n-b\n`);
   assert.deepEqual(files.map((part) => part.file), ["demo-app/src/render.ts", "new.ts", "gone.ts"]);

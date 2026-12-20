@@ -11,6 +11,7 @@
   "scripts": {
     "night": "node src/start.ts night",
     "test-night": "node src/start.ts test",
+    "watch": "node src/view/open.ts",
     "pull-the-plug": "node src/pull-the-plug.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/*.test.ts\"",

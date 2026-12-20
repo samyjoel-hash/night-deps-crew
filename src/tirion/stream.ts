@@ -113,6 +113,9 @@ export class StreamReader {
   }
 
   #readResult(data: unknown): TirionEvent[] {
+    if (textAt(data, "status") === "Denied") {
+      return [{ kind: "tirion.refused", data: { tool: textAt(data, "tool_name"), reason: textAt(data, "content", "error") || "the night's rules do not allow it" } }];
+    }
     const events: TirionEvent[] = splitDiff(textAt(data, "content", "unified_diff")).map((edit) => ({ kind: "tirion.edit", data: { ...edit } }));
     const tests = readTests(textAt(data, "content", "stdout"));
     if (tests.length > 0) events.push({ kind: "tirion.tests", data: { tests: tests.map((line) => ({ ...line })) } });
