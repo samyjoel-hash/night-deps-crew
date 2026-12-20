@@ -80,8 +80,14 @@ export class Git {
     return [...new Set(`${tracked}\n${untracked}`.split("\n").filter(Boolean))].sort((a, b) => a.localeCompare(b));
   }
 
-  diff(copy: string, path: string): Promise<string> {
-    return this.#git(copy, ["diff", "--no-color", "HEAD", "--", path]);
+  fileAt(copy: string, commit: string, path: string): Promise<string> {
+    return this.#git(copy, ["show", `${commit}:${path}`]);
+  }
+
+  /** The commit main points at on GitHub now. */
+  async mainHead(): Promise<string> {
+    await this.#git(this.#root, ["fetch", "--quiet", "origin", "main"], true);
+    return this.#git(this.#root, ["rev-parse", "origin/main"]);
   }
 
   async commit(copy: string, message: string): Promise<string> {

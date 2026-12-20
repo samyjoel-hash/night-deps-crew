@@ -22,6 +22,11 @@ export interface Settings {
   repairs: number;
   gateTimeoutMs: number;
   idleMs: number;
+  /** The first pause after something outside fails. Each further pause is twice as long, up to 16 times this. */
+  pauseMs: number;
+  /** How often to ask SonarQube whether a result is there. */
+  pollMs: number;
+  urls: { github: string; sonar: string; osv: string; registry: string };
 }
 
 type Env = Record<string, string | undefined>;
@@ -72,6 +77,14 @@ export function readSettings(mode: Mode, root: string, env: Env = process.env): 
     repairs: test ? 1 : 2,
     gateTimeoutMs: (test ? 5 : 15) * MINUTE,
     idleMs: (test ? 1 : 15) * MINUTE,
+    pauseMs: MINUTE,
+    pollMs: 15_000,
+    urls: {
+      github: "https://api.github.com",
+      sonar: "https://sonarcloud.io",
+      osv: "https://api.osv.dev",
+      registry: "https://registry.npmjs.org",
+    },
   };
 }
 

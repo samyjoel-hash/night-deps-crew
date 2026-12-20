@@ -24,13 +24,27 @@ export interface CommandResult {
   ms: number;
 }
 
-interface RunningChild {
+/** A process and when it started, since a pid alone can be used again by a stranger. */
+export interface ProcessId {
   pid: number;
   started: string;
 }
 
 function startTime(pid: number): string {
   return spawnSync("/bin/ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8" }).stdout?.trim() ?? "";
+}
+
+export function identify(pid: number): ProcessId {
+  return { pid, started: startTime(pid) };
+}
+
+export function isRunning({ pid, started }: ProcessId): boolean {
+  try {
+    process.kill(pid, 0);
+  } catch {
+    return false;
+  }
+  return started === "" || startTime(pid) === started;
 }
 
 function killGroup(pid: number, signal: NodeJS.Signals): void {
@@ -54,7 +68,7 @@ export async function runCommand(program: string, args: readonly string[], optio
     stdio: ["ignore", "pipe", "pipe"],
   });
   const { pid } = child;
-  if (pid !== undefined && options.pidFile) writeJson(options.pidFile, { pid, started: startTime(pid) } satisfies RunningChild);
+  if (pid !== undefined && options.pidFile) writeJson(options.pidFile, identify(pid));
 
   let stdout = "";
   let stderr = "";
@@ -97,9 +111,9 @@ export async function runCommand(program: string, args: readonly string[], optio
 
 /** Stops a command left running by a crew that died. The start time guards against a pid that was used again. */
 export function stopLeftover(pidFile: string): boolean {
-  const left = readJson<RunningChild>(pidFile);
+  const left = readJson<ProcessId>(pidFile);
   if (!left) return false;
-  const running = left.started !== "" && startTime(left.pid) === left.started;
+  const running = left.started !== "" && isRunning(left);
   if (running) killGroup(left.pid, "SIGKILL");
   rmSync(pidFile, { force: true });
   return running;
