@@ -19,7 +19,7 @@ async function main(): Promise<number> {
   if (other) throw new Error(`The crew is already at work (process ${other.pid}).`);
 
   // Keeps the Mac awake for as long as this launcher lives.
-  const awake = spawn("caffeinate", ["-i", "-s", "-w", String(process.pid)], { stdio: "ignore" });
+  const awake = spawn("/usr/bin/caffeinate", ["-i", "-s", "-w", String(process.pid)], { stdio: "ignore" });
   awake.on("error", () => console.error("caffeinate is not available, so this Mac may fall asleep."));
   // It waits for this launcher, so this launcher must not wait for it.
   awake.unref();

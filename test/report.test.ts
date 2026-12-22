@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { jsonObjectIn } from "../src/json-text.ts";
 import type { Data, LogEvent, Who } from "../src/log.ts";
 import { gatherFacts } from "../src/report/facts.ts";
 import { toHtml, toMarkdown } from "../src/report/pages.ts";
@@ -75,6 +76,12 @@ test("the model's words are refused when they bring their own numbers or hide ba
 test("the plain words pass the same check", () => {
   const facts = gatherFacts(events);
   assert.equal(wordsProblem(plainWords(facts), facts), undefined);
+});
+
+test("finds the JSON in a model's answer", () => {
+  assert.equal(jsonObjectIn('Sure! {"id": "a", "why": {"x": 1}} Hope that helps.'), '{"id": "a", "why": {"x": 1}}');
+  assert.equal(jsonObjectIn("no json } here {"), undefined);
+  assert.equal(jsonObjectIn(`{${"{".repeat(100_000)}`), undefined);
 });
 
 test("durations read naturally", () => {

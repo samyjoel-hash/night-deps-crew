@@ -31,8 +31,10 @@ const UNIT_MS: Record<string, number> = { d: 86_400_000, h: 3_600_000, m: 60_000
 
 /** Reads "resets in 2h 13m" and the like. */
 export function readReset(message: string, now: Date): Date | undefined {
-  const wait = /resets? in ((?:\d+\s*(?:d|h|m|s)[a-z]*[\s,]*)+)/i.exec(message)?.[1];
-  if (!wait) return undefined;
+  const start = /resets? in /i.exec(message);
+  if (!start) return undefined;
+  // The wait runs up to the local time in brackets, or to the end of the sentence.
+  const wait = message.slice(start.index + start[0].length).split(/[(;.·]/)[0] ?? "";
   let ms = 0;
   for (const [, amount, unit] of wait.matchAll(/(\d+)\s*([dhms])/gi)) ms += Number(amount) * (UNIT_MS[unit?.toLowerCase() ?? ""] ?? 0);
   return ms > 0 ? new Date(now.getTime() + ms) : undefined;
@@ -71,7 +73,7 @@ export async function runTirion(settings: Settings, request: RepairRequest, writ
 
   // Commands can change files without a diff in the stream. Git has the real one for the manifest.
   const manifest = "demo-app/package.json";
-  const manifestDiff = () => spawnSync("git", ["diff", "--no-color", "HEAD", "--", manifest], { cwd: copy, encoding: "utf8", timeout: 10_000 }).stdout ?? "";
+  const manifestDiff = () => spawnSync("/usr/bin/git", ["diff", "--no-color", "HEAD", "--", manifest], { cwd: copy, encoding: "utf8", timeout: 10_000 }).stdout ?? "";
   let lastManifest = manifestDiff();
 
   const reader = new StreamReader();

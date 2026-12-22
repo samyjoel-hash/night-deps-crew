@@ -3,6 +3,7 @@ import { agent } from "@future-agi/omega-sdk";
 import { type Crew, patiently } from "./crew-context.ts";
 import type { Git } from "./git.ts";
 import { APP } from "./git.ts";
+import { jsonObjectIn } from "./json-text.ts";
 import type { Sonar } from "./sonar.ts";
 import { findUpdates } from "./survey.ts";
 import { rankTasks, type Task, titleOf } from "./tasks.ts";
@@ -53,7 +54,7 @@ export function describeChoices(tasks: readonly Task[]): string {
 export function choose(tasks: readonly Task[], answer: unknown): { task: Task; by: "model" | "rule"; reason: string } {
   const [safest] = tasks;
   if (!safest) throw new Error("There is no task to choose from.");
-  const text = typeof answer === "string" ? (/\{[\s\S]*\}/.exec(answer)?.[0] ?? "") : "";
+  const text = typeof answer === "string" ? (jsonObjectIn(answer) ?? "") : "";
   try {
     const pick = JSON.parse(text) as { id?: unknown; reason?: unknown };
     const task = tasks.find((candidate) => candidate.id === pick.id);

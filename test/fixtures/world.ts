@@ -2,7 +2,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -76,7 +76,7 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
   const root = join(home, "repo");
   const bin = join(home, "bin");
   const git = (cwd: string, ...args: string[]) => {
-    const result = spawnSync("git", args, { cwd, encoding: "utf8" });
+    const result = spawnSync("/usr/bin/git", args, { cwd, encoding: "utf8" });
     if (result.status !== 0) throw new Error(`git ${args.join(" ")}: ${result.stderr}`);
     return result.stdout.trim();
   };
@@ -111,7 +111,7 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
 
   const pulls: FakePull[] = [];
   const calls: string[] = [];
-  const shaOf = (pull: FakePull) => spawnSync("git", ["rev-parse", "--verify", "-q", `refs/heads/${pull.branch}`], { cwd: remote, encoding: "utf8" }).stdout.trim();
+  const shaOf = (pull: FakePull) => spawnSync("/usr/bin/git", ["rev-parse", "--verify", "-q", `refs/heads/${pull.branch}`], { cwd: remote, encoding: "utf8" }).stdout.trim();
   const heads = new Map<number, string>();
   const raw = (pull: FakePull) => {
     const sha = shaOf(pull) || heads.get(pull.number) || "";
@@ -179,14 +179,14 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
     gateTimeoutMs: 300,
     ...options.settings,
   };
-  const settingsFile = join(home, "settings.json");
-  writeFileSync(settingsFile, JSON.stringify(settings));
-
-  const start = () =>
-    spawn(process.execPath, [join(import.meta.dirname, "crew-process.ts"), settingsFile], {
+  const start = () => {
+    const child = spawn(process.execPath, [join(import.meta.dirname, "crew-process.ts")], {
       env: { ...process.env, PATH: `${bin}${delimiter}${process.env.PATH}`, OMEGA_TELEMETRY: "0", DO_NOT_TRACK: "1" },
-      stdio: ["ignore", "ignore", "pipe"],
+      stdio: ["pipe", "ignore", "pipe"],
     });
+    child.stdin.end(JSON.stringify(settings));
+    return child;
+  };
   /** Runs a crew to its end. Returns its exit code or the signal that killed it, with what it said on stderr. */
   const runCrew = async (onStart?: (child: ReturnType<typeof start>) => void) => {
     const child = start();
@@ -196,8 +196,9 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
     return { end: signal ?? code, errors: await errors };
   };
   const night = () => {
-    const id = spawnSync("ls", [join(root, "runs")], { encoding: "utf8" }).stdout.trim().split("\n");
-    return { count: id.filter(Boolean).length, dir: join(root, "runs", id.at(-1) ?? "") };
+    const runs = join(root, "runs");
+    const ids = existsSync(runs) ? readdirSync(runs).sort((a, b) => a.localeCompare(b)) : [];
+    return { count: ids.length, dir: join(runs, ids.at(-1) ?? "") };
   };
   return {
     root,

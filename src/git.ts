@@ -29,7 +29,7 @@ export class Git {
   }
 
   async #git(cwd: string, args: readonly string[], network = false): Promise<string> {
-    const result = await runCommand("git", args, { cwd, timeoutMs: 120_000, env: this.#env });
+    const result = await runCommand("/usr/bin/git", args, { cwd, timeoutMs: 120_000, env: this.#env });
     if (result.code === 0) return result.stdout.trim();
     const message = `git ${args[0]} failed: ${result.stderr.trim().slice(0, 300) || "time limit reached"}`;
     throw network ? new RetryLater(message) : new Error(message);

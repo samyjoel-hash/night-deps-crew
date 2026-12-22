@@ -80,6 +80,7 @@ test("reads when the quota comes back", () => {
   assert.equal(readReset("quota exhausted; resets in 2h 13m (01:13)", now)?.toISOString(), "2026-12-21T00:13:00.000Z");
   assert.equal(readReset("resets in 45 minutes", now)?.toISOString(), "2026-12-20T22:45:00.000Z");
   assert.equal(readReset("try again once it resets", now), undefined);
+  assert.equal(readReset("resets in 1h. Try again in 5 days.", now)?.toISOString(), "2026-12-20T23:00:00.000Z");
 });
 
 test("prompts name the exact install, the limits and the problem", () => {
@@ -97,7 +98,7 @@ function fakeTirion(t: TestContext, script: string) {
   const copy = join(root, "copy");
   mkdirSync(join(copy, "demo-app"), { recursive: true });
   writeFileSync(join(copy, "demo-app", "package.json"), '{ "v": 1 }\n');
-  const git = (...args: string[]) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: copy });
+  const git = (...args: string[]) => spawnSync("/usr/bin/git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], { cwd: copy });
   git("init", "-q");
   git("add", "-A");
   git("commit", "-qm", "start");

@@ -5,6 +5,7 @@ import { agent } from "@future-agi/omega-sdk";
 import { runCommand } from "../command.ts";
 import type { Crew } from "../crew-context.ts";
 import { writeJson, writeWhole } from "../files.ts";
+import { jsonObjectIn } from "../json-text.ts";
 import { withoutSecrets } from "../settings.ts";
 import { type Facts, gatherFacts } from "./facts.ts";
 import { toHtml, toMarkdown } from "./pages.ts";
@@ -28,7 +29,7 @@ Answer with JSON only: {"opening": "...", "closing": "...", "voice": "..."}
   }).spec;
 
 function parseWords(content: unknown): Words | undefined {
-  const json = typeof content === "string" ? /\{[\s\S]*\}/.exec(content)?.[0] : undefined;
+  const json = typeof content === "string" ? jsonObjectIn(content) : undefined;
   if (!json) return undefined;
   try {
     return JSON.parse(json) as Words;

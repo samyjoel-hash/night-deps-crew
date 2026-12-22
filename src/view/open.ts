@@ -17,7 +17,7 @@ const quote = (word: string) => `'${word.replaceAll("'", `'\\''`)}'`;
 
 for (const [index, actor] of (Object.keys(ACTORS) as Actor[]).entries()) {
   const command = `clear; exec ${quote(process.execPath)} ${quote(join(import.meta.dirname, "window.ts"))} ${actor}`;
-  const result = spawnSync("osascript", ["-e", SCRIPT, command, ACTORS[actor].name, String(index * 570)], { encoding: "utf8", timeout: 30_000 });
+  const result = spawnSync("/usr/bin/osascript", ["-e", SCRIPT, command, ACTORS[actor].name, String(index * 570)], { encoding: "utf8", timeout: 30_000 });
   if (result.status !== 0) {
     console.error(`Could not open the ${ACTORS[actor].name} window: ${result.stderr.trim()}`);
     process.exitCode = 1;
