@@ -70,7 +70,7 @@ export function readSettings(mode: Mode, root: string, env: Env = process.env): 
       model: "claude-sonnet-5-5",
       timeoutMs: positive(env, "TIRION_TIMEOUT_MINUTES", test ? 6 : 15) * MINUTE,
     },
-    shiftMs: test ? positive(env, "TEST_MINUTES", 15) * MINUTE : positive(env, "NIGHT_HOURS", 6) * 60 * MINUTE,
+    shiftMs: test ? positive(env, "TEST_MINUTES", 15) * MINUTE : positive(env, "NIGHT_HOURS", 7) * 60 * MINUTE,
     lastCallMs: (test ? 4 : 20) * MINUTE,
     maxTasks: test ? positive(env, "TEST_TASKS", 3) : Number.POSITIVE_INFINITY,
     spendCapUsd: test ? positive(env, "TEST_SPEND_CAP_USD", 0.5) : positive(env, "NIGHT_SPEND_CAP_USD", 2),

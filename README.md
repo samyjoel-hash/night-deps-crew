@@ -23,7 +23,7 @@ You need macOS, Node.js 22.18 or newer, git, and Tirion signed in to a Claude pl
 | Command | What it does |
 |---|---|
 | `npm run test-night` | A short shift: about 15 minutes and 3 tasks, with the same code as a full night |
-| `npm run night` | A full night, 6 hours by default |
+| `npm run night` | A full night, 7 hours by default. No new task starts in the last 20 minutes, so it works for more than 6 hours |
 | `npm run watch` | Opens three Terminal windows: Scout, Keeper and Tirion's repairs |
 | `npm run pull-the-plug` | Kills the running crew with `SIGKILL` and shows it come back |
 
