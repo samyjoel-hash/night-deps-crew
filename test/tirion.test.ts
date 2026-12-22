@@ -81,6 +81,8 @@ test("reads when the quota comes back", () => {
   assert.equal(readReset("resets in 45 minutes", now)?.toISOString(), "2026-12-20T22:45:00.000Z");
   assert.equal(readReset("try again once it resets", now), undefined);
   assert.equal(readReset("resets in 1h. Try again in 5 days.", now)?.toISOString(), "2026-12-20T23:00:00.000Z");
+  assert.equal(readReset("Resets in 1d, 2 hours", now)?.toISOString(), "2026-12-22T00:00:00.000Z");
+  assert.equal(readReset(`resets in ${"9".repeat(100_000)}`, now), undefined);
 });
 
 test("prompts name the exact install, the limits and the problem", () => {

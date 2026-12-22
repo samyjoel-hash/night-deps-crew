@@ -35,8 +35,19 @@ export function readReset(message: string, now: Date): Date | undefined {
   if (!start) return undefined;
   // The wait runs up to the local time in brackets, or to the end of the sentence.
   const wait = message.slice(start.index + start[0].length).split(/[(;.·]/)[0] ?? "";
+  // Read word by word, as in "2h 13m" or "45 minutes": a number, then a unit in the same word or the next one.
   let ms = 0;
-  for (const [, amount, unit] of wait.matchAll(/(\d+)\s*([dhms])/gi)) ms += Number(amount) * (UNIT_MS[unit?.toLowerCase() ?? ""] ?? 0);
+  let amount: number | undefined;
+  for (const word of wait.split(/[\s,]+/)) {
+    let digits = 0;
+    while (digits < word.length && word.charAt(digits) >= "0" && word.charAt(digits) <= "9") digits += 1;
+    if (digits > 0) amount = Number(word.slice(0, digits));
+    const unit = word.charAt(digits).toLowerCase();
+    if (amount !== undefined && Object.hasOwn(UNIT_MS, unit)) {
+      ms += amount * (UNIT_MS[unit] ?? 0);
+      amount = undefined;
+    }
+  }
   return ms > 0 ? new Date(now.getTime() + ms) : undefined;
 }
 
