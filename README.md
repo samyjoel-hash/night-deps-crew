@@ -9,6 +9,14 @@ Two agents work on the small support desk app in `demo-app/`, which uses 12 old 
 
 In the morning there is a handover note in `runs/`, as a web page, a Markdown file and a voice note.
 
+## A real shift
+
+This is the report the agents wrote after their first real shift, a short test on 29 December 2026: three updates merged in 3 minutes, 13 known vulnerabilities fixed, for about $0.01 of API use. It is unedited, and it says that the quality gate on `main` was failing at that point. The two security findings behind that were fixed by hand afterwards.
+
+[![The night guard's handover report](docs/first-shift/report.png)](docs/first-shift/handover.md)
+
+The full folder: [report](docs/first-shift/handover.md), [voice note](docs/first-shift/handover.m4a), and the pull requests [#2](https://github.com/samyjoel-hash/night-deps-crew/pull/2), [#3](https://github.com/samyjoel-hash/night-deps-crew/pull/3) and [#4](https://github.com/samyjoel-hash/night-deps-crew/pull/4). None of these updates broke the app, so no code repair was needed. A full 7-hour night has not been run yet.
+
 ## Setup
 
 You need macOS, Node.js 22.18 or newer, git, and Claude Code signed in to a Claude plan (`claude` opens it).

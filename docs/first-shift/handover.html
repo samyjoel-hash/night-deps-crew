@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night guard's handover: test-2026-12-29-19-14</title>
+<style>
+:root { color-scheme: light dark; --ink: #1d2330; --paper: #faf8f3; --soft: #6b7180; --line: #ddd8cc; --lamp: #a65f00; }
+@media (prefers-color-scheme: dark) { :root { --ink: #e9e6df; --paper: #14171f; --soft: #a0a5b3; --line: #313644; --lamp: #f0b35a; } }
+body { margin: 0 auto; max-width: 46rem; padding: 2rem 1.25rem; background: var(--paper); color: var(--ink); font: 1rem/1.5 ui-serif, Georgia, serif; }
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 1.5rem 0 .4rem; font-size: 1.1rem; color: var(--lamp); }
+.when, .none, dt { color: var(--soft); }
+ul { margin: 0; padding-left: 1.2rem; }
+li { overflow-wrap: anywhere; margin-bottom: .3rem; }
+a { color: inherit; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1rem; margin: 0; padding-top: .8rem; border-top: 1px solid var(--line); }
+dd { margin: 0; }
+audio { width: 100%; margin-top: 1rem; }
+@media (max-width: 34rem) { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: .5rem; } }
+</style>
+</head>
+<body>
+<h1>Night guard's handover: test-2026-12-29-19-14</h1>
+<p class="when">2026-12-29 19:14 to 2026-12-29 19:17 UTC</p>
+<p>Keeper here, end of shift. The merges went through, nothing failed, and main's quality gate is sitting at ERROR, which is the part that needs you.</p>
+<h2>Needs a human</h2>
+<ul><li>The quality gate on main is failing: new_security_rating is 3, limit 1.</li></ul>
+<h2>What failed, and why</h2>
+<p class="none">Nothing failed.</p>
+<h2>What was done</h2>
+<ul><li>lodash 4.17.15 → 4.18.1 · fixes GHSA-29mw-wpgm-hmr9, GHSA-35jh-r3h4-6jhm, GHSA-p6mc-m468-83gw, GHSA-r5fr-rjxr-66jc, GHSA-xxjr-mmjv-4gpg · no code change needed <a href="https://github.com/samyjoel-hash/night-deps-crew/pull/2">pull request</a></li><li>js-yaml 3.13.0 → 3.15.3 · fixes GHSA-2883-xcg3-v3hh, GHSA-52cp-r559-cp3m, GHSA-5p4m-2wfm-xmqj, GHSA-8j8c-7jfh-h6hx, GHSA-h67p-54hq-rp68, GHSA-mh29-5h37-fv8m · no code change needed <a href="https://github.com/samyjoel-hash/night-deps-crew/pull/3">pull request</a></li><li>minimist 1.2.0 → 1.2.8 · fixes GHSA-vh95-rmgr-6w4m, GHSA-xvch-5gv4-984h · no code change needed <a href="https://github.com/samyjoel-hash/night-deps-crew/pull/4">pull request</a></li></ul>
+<h2>The figures</h2>
+<dl><dt>Run time</dt><dd>3 minutes, of which 0 minutes idle with nothing to do</dd><dt>Restarts</dt><dd>0</dd><dt>Agents' API cost</dt><dd>$0.0109 of a $0.50 cap, 5 model calls</dd><dt>Claude Code's repairs</dt><dd>3 runs on the Claude plan, worth about $0.0776 at API prices</dd><dt>Quality gate on main</dt><dd>ERROR (new_security_rating is 3, limit 1). Coverage is not measured by SonarQube's Automatic Analysis.</dd></dl>
+<p>The lodash, js-yaml and minimist updates are in, so the gate is the only thing left on the desk.</p>
+<audio controls src="handover.m4a">Voice note: handover.m4a</audio>
+</body>
+</html>
