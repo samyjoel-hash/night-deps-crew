@@ -23,7 +23,7 @@ Nothing failed.
 - **Run time:** 3 minutes, of which 0 minutes idle with nothing to do
 - **Restarts:** 0
 - **Agents' API cost:** $0.0109 of a $0.50 cap, 5 model calls
-- **Claude Code's repairs:** 3 runs on the Claude plan, worth about $0.0776 at API prices
+- **The Mechanic's repairs:** 3 runs on the Claude plan, worth about $0.0776 at API prices
 - **Quality gate on main:** ERROR (new_security_rating is 3, limit 1). Coverage is not measured by SonarQube's Automatic Analysis.
 
 The lodash, js-yaml and minimist updates are in, so the gate is the only thing left on the desk.

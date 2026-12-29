@@ -1,17 +1,18 @@
 # night-deps-crew
 
-AI agents that update your dependencies overnight and fix what breaks. Started at the Night Shift hackathon.
+AI agents powered by Claude that update your dependencies overnight and fix what breaks. Started at the Night Shift hackathon.
 
-Two agents work on the small support desk app in `demo-app/`, which uses 12 old npm packages:
+Three AI agents, all powered by Claude, work on the small support desk app in `demo-app/`, which uses 12 old npm packages:
 
 - **Scout** finds outdated and vulnerable packages (`npm outdated`, the OSV API) and open SonarQube issues, and picks one task at a time.
-- **Keeper** hands every code change to the mechanic, [Claude Code](https://code.claude.com) running unattended, on a branch, opens a pull request, and merges it only if the tests and the SonarQube quality gate pass for that exact commit. If they don't, the mechanic gets another try. If that fails too, Keeper closes the pull request and records why.
+- **Keeper** hands every code change to the Mechanic on a branch, opens a pull request, and merges it only if the tests and the SonarQube quality gate pass for that exact commit. If they don't, the Mechanic gets another try. If that fails too, Keeper closes the pull request and records why.
+- **Mechanic** updates the package, runs the tests and repairs the code that breaks.
 
 In the morning there is a handover note in `runs/`, as a web page, a Markdown file and a voice note.
 
 ## A real shift
 
-This is the report the agents wrote after their first real shift, a short test on 29 December 2026: three updates merged in 3 minutes, 13 known vulnerabilities fixed, for about $0.01 of API use. It is unedited, and it says that the quality gate on `main` was failing at that point. The two security findings behind that were fixed by hand afterwards.
+This is the report the agents wrote after their first real shift, a short test on 29 December 2026: three updates merged in 3 minutes, 13 known vulnerabilities fixed, for about $0.01 of API use. Its words and figures are unedited (only the label of the repairs line was renamed since), and it says that the quality gate on `main` was failing at that point. The two security findings behind that were fixed by hand afterwards.
 
 [![The night guard's handover report](docs/first-shift/report.png)](docs/first-shift/handover.md)
 
@@ -19,7 +20,7 @@ The full folder: [report](docs/first-shift/handover.md), [voice note](docs/first
 
 ## Setup
 
-You need macOS, Node.js 22.18 or newer, git, and Claude Code signed in to a Claude plan (`claude` opens it).
+You need macOS, Node.js 22.18 or newer, git, and the `claude` command signed in to a Claude plan (the Mechanic runs on it).
 
 1. Install the packages: `npm install`
 2. Copy the settings file: `cp .env.example .env`
@@ -56,9 +57,9 @@ Ctrl+C stops the crew. The same command later goes on with the same night.
 
 ## Files
 
-Each shift has its own folder in `runs/`: `log.jsonl` (every step, with its time), `checkpoint.json` and `state.json` (where to go on after a crash), `mechanic/` (Claude Code's own output), and the report: `handover.html`, `handover.md` and `handover.m4a`.
+Each shift has its own folder in `runs/`: `log.jsonl` (every step, with its time), `checkpoint.json` and `state.json` (where to go on after a crash), `mechanic/` (the Mechanic's own output), and the report: `handover.html`, `handover.md` and `handover.m4a`.
 
 ## Built with
 
 - [Omega](https://github.com/future-agi/omega) runs the agents and the saved workflow. The design follows its recipes [39, crash-safe workflow](https://github.com/future-agi/omega/tree/main/examples/cookbook/39-crash-safe-workflow) and [41, nightly scheduled agent](https://github.com/future-agi/omega/tree/main/examples/cookbook/41-nightly-scheduled-agent).
-- The first version was built with [Tirion](https://github.com/tirioncode/tirion) during the Night Shift hackathon (December 2026), with Claude Code helping with planning and review. After the hackathon, Claude Code replaced Tirion as the tool that repairs the code.
+- The first version was built with [Tirion](https://github.com/tirioncode/tirion) during the Night Shift hackathon (December 2026), with Claude helping with planning and review. After the hackathon, the Mechanic, an agent powered by Claude, took over the code repairs from Tirion.

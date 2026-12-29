@@ -36,7 +36,7 @@ function figures(facts: Facts): [string, string][] {
     ["Run time", `${duration(facts.runMs)}, of which ${duration(facts.idleMs)} idle with nothing to do`],
     ["Restarts", String(facts.restarts)],
     ["Agents' API cost", `${usd(facts.agentUsd)} of a ${usd(facts.spendCapUsd)} cap, ${facts.modelCalls} model calls`],
-    ["Claude Code's repairs", `${facts.mechanicRuns} runs on the Claude plan, worth about ${usd(facts.planUsd)} at API prices`],
+    ["The Mechanic's repairs", `${facts.mechanicRuns} runs on the Claude plan, worth about ${usd(facts.planUsd)} at API prices`],
     ["Quality gate on main", `${gate}. Coverage is not measured by SonarQube's Automatic Analysis.`],
   ];
 }

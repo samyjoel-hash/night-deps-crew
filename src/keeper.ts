@@ -168,7 +168,7 @@ export class Keeper {
       const install = task.type === "update" ? { name: task.name, version: task.to } : undefined;
       const result = await runMechanic(settings, { copy, task: task.id, attempt, prompt, recording, timeoutMs: settings.mechanic.timeoutMs, ...(install ? { install } : {}) }, write);
       if (result.ending === "quota") throw new RetryLater(`The Claude plan's quota is used up: ${result.message}`, result.resetAt ?? new Date(Date.now() + settings.pauseMs * 30));
-      if (result.ending === "offline") throw new RetryLater(`Claude Code could not reach its model: ${result.message}`);
+      if (result.ending === "offline") throw new RetryLater(`The mechanic could not reach its model: ${result.message}`);
       if (result.ending === "timeout") return "The last try ran out of time. ";
       return "";
     });
@@ -220,6 +220,6 @@ export class Keeper {
       task.type === "sonar"
         ? `Fixes SonarQube issue \`${task.rule}\` in \`${task.file}\` line ${task.line}: ${task.message}`
         : [`Moves \`${task.name}\` from ${task.from} to ${task.to}.`, ...task.fixes.map((fix) => `- Fixes ${fix.id}: ${fix.summary}`)].join("\n");
-    return `${what}\n\nThe change was made by Claude Code and checked by Keeper, the night crew's second agent. It is merged only if the tests and the SonarQube quality gate pass for its exact commit.`;
+    return `${what}\n\nThe change was made by the Mechanic and checked by Keeper, two AI agents powered by Claude. It is merged only if the tests and the SonarQube quality gate pass for its exact commit.`;
   }
 }

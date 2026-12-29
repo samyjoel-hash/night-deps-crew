@@ -1,7 +1,7 @@
 {
   "name": "night-deps-crew",
   "version": "0.1.0",
-  "description": "Two agents that update npm dependencies overnight and repair the code that breaks.",
+  "description": "AI agents powered by Claude that update npm dependencies overnight and repair the code that breaks.",
   "private": true,
   "license": "MIT",
   "type": "module",
