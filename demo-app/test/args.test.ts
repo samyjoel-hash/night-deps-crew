@@ -3,15 +3,14 @@ import { test } from "node:test";
 import { parseArgs } from "../src/args.ts";
 
 test("uses the defaults when no options are given", () => {
-  assert.deepEqual(parseArgs([]), { port: 3000, config: "config/desk.yaml", webhook: undefined, help: false });
+  assert.deepEqual(parseArgs([]), { port: 3000, config: "config/desk.yaml", help: false });
 });
 
 test("reads long and short options", () => {
-  const args = parseArgs(["-p", "8080", "--config=other.yaml", "--webhook", "https://hooks.example.com/desk"]);
+  const args = parseArgs(["-p", "8080", "--config=other.yaml"]);
   assert.deepEqual(args, {
     port: 8080,
     config: "other.yaml",
-    webhook: "https://hooks.example.com/desk",
     help: false,
   });
   assert.equal(parseArgs(["-h"]).help, true);

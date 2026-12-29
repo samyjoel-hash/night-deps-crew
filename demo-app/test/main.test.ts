@@ -19,14 +19,14 @@ test("--help prints the options", () => {
   assert.match(result.stdout, /Usage: npm start/);
 });
 
-test("refuses to start without a secret or with a bad webhook", () => {
+test("refuses to start without a secret or with a config file from elsewhere", () => {
   const noSecret = run([], envWithoutSecret);
   assert.equal(noSecret.status, 1);
   assert.match(noSecret.stderr, /Set DESK_SECRET/);
 
-  const badWebhook = run(["--webhook", "nowhere"], env);
-  assert.equal(badWebhook.status, 1);
-  assert.match(badWebhook.stderr, /Not a webhook URL: nowhere/);
+  const elsewhere = run(["--config", "../package.json"], env);
+  assert.equal(elsewhere.status, 1);
+  assert.match(elsewhere.stderr, /inside the app's folder/);
 });
 
 test("starts listening with the shipped config", { timeout: 20_000 }, async (t) => {

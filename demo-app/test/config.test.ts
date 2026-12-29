@@ -29,6 +29,17 @@ test("refuses a file that is not a map, has bad hours or is broken YAML", () => 
   assert.throws(() => parseConfig("name: [unclosed"));
 });
 
+test("takes a webhook from the config file only when it is a web address", () => {
+  assert.equal(parseConfig("webhookUrl: https://hooks.example.com/desk\n").webhookUrl, "https://hooks.example.com/desk");
+  assert.throws(() => parseConfig("webhookUrl: nowhere\n"), /Not a webhook URL: nowhere/);
+  assert.throws(() => parseConfig("webhookUrl: 5\n"), /Not a webhook URL/);
+});
+
+test("reads no config file from outside the app's folder", () => {
+  assert.throws(() => loadConfig("../package.json"), /inside the app's folder/);
+  assert.throws(() => loadConfig("/etc/hosts"), /inside the app's folder/);
+});
+
 test("refuses YAML tags that would build code", () => {
   assert.throws(() => parseConfig("name: !!js/function 'function () { return 1; }'"));
 });
