@@ -23,15 +23,25 @@ function mayInstall(spec: string, target: InstallTarget): boolean {
   return name === typesPackage(target.name) && version !== undefined && EXACT_VERSION.test(version);
 }
 
+/** Takes off what a model likes to add around a command: the way into demo-app and a shortened output. */
+function bare(command: string): string {
+  return command
+    .trim()
+    .replace(/^cd (\.\/)?demo-app && /, "")
+    .replace(/( 2>&1)?( \| tail -(n )?\d{1,3})?$/, "");
+}
+
+/** Whether a command only runs the demo app's checks. */
+export function isCheck(command: string): boolean {
+  return bare(command) === "npm run check";
+}
+
 /**
  * Whether a command is only the npm install this task is for. It accepts the package at its exact version and its
  * @types package, in one plain npm command. Anything else, shell tricks included, is refused.
  */
 export function isAllowedInstall(command: string, target: InstallTarget): boolean {
-  const plain = command
-    .trim()
-    .replace(/^cd (\.\/)?demo-app && /, "")
-    .replace(/( 2>&1)?( \| tail -(n )?\d{1,3})?$/, "");
+  const plain = bare(command);
   if (!/^[\w@./ -]+$/.test(plain)) return false;
   const [program, verb, ...rest] = plain.split(/ +/);
   if (program !== "npm") return false;

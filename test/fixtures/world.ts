@@ -1,4 +1,4 @@
-// A small world for the crew: a real git remote, and local stand-ins for GitHub, SonarQube, OSV, npm and Tirion.
+// A small world for the crew: a real git remote, and local stand-ins for GitHub, SonarQube, OSV, npm and the mechanic.
 import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { once } from "node:events";
@@ -32,14 +32,15 @@ if (verb === "run") {
 }
 `;
 
-const FAKE_TIRION = `
+const FAKE_MECHANIC = `
 const fs = require("node:fs");
 const path = require("node:path");
-const prompt = process.argv[process.argv.indexOf("--prompt") + 1];
-const say = (type, data) => console.log(JSON.stringify({ type, data }));
-const plan = JSON.parse(fs.readFileSync(path.join(__dirname, "tirion-plan.json"), "utf8"));
+const prompt = process.argv[process.argv.indexOf("-p") + 1];
+const say = (line) => console.log(JSON.stringify(line));
+process.chdir("..");
+const plan = JSON.parse(fs.readFileSync(path.join(__dirname, "mechanic-plan.json"), "utf8"));
 const leaked = ["ANTHROPIC_API_KEY", "GITHUB_TOKEN", "SONAR_TOKEN"].filter((name) => process.env[name]);
-if (leaked.length) throw new Error("secrets reached Tirion: " + leaked);
+if (leaked.length) throw new Error("secrets reached the mechanic: " + leaked);
 setTimeout(() => {
   const [, name, version] = /npm install (\\w+)@([\\d.]+)/.exec(prompt);
   const manifest = JSON.parse(fs.readFileSync("demo-app/package.json", "utf8"));
@@ -47,8 +48,8 @@ setTimeout(() => {
   fs.writeFileSync("demo-app/package.json", JSON.stringify(manifest, null, 2) + "\\n");
   if (plan.touchesTests) fs.appendFileSync("demo-app/test/app.test.js", "// easier now\\n");
   if (name === "beta" && plan.repairs && prompt.includes("not finished")) fs.appendFileSync("demo-app/src/app.js", "// beta two\\n");
-  say("tool_call_completed", { content: { stdout: "done" } });
-  say("run_outcome", { outcome: { status: "completed" } });
+  say({ type: "user", message: { content: [{ type: "tool_result", tool_use_id: "1", content: "done" }] } });
+  say({ type: "result", subtype: "success", is_error: false, total_cost_usd: 0.01 });
 }, plan.ms);
 `;
 
@@ -63,7 +64,7 @@ export interface FakePull {
 export interface WorldOptions {
   /** SonarQube's answer for every pull request. */
   gate?: "OK" | "ERROR" | "NONE";
-  tirion?: { ms?: number; repairs?: boolean; touchesTests?: boolean };
+  mechanic?: { ms?: number; repairs?: boolean; touchesTests?: boolean };
   settings?: Partial<Settings>;
   /** Called when a request has had its effect, but before the crew hears back. */
   afterEffect?: (what: "opened" | "merged", pull: FakePull) => void | Promise<void>;
@@ -103,11 +104,11 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
   mkdirSync(bin);
   const fakeSay = 'require("node:fs").writeFileSync(process.argv[process.argv.indexOf("-o") + 1], process.argv.at(-1));';
   const fakeInfo = 'console.log("estimated duration: 19.5 sec");';
-  for (const [name, script] of [["npm", FAKE_NPM], ["tirion", FAKE_TIRION], ["say", fakeSay], ["afinfo", fakeInfo]] as const) {
+  for (const [name, script] of [["npm", FAKE_NPM], ["claude", FAKE_MECHANIC], ["say", fakeSay], ["afinfo", fakeInfo]] as const) {
     writeFileSync(join(bin, name), `#!${process.execPath}\n${script}`);
     chmodSync(join(bin, name), 0o755);
   }
-  writeFileSync(join(bin, "tirion-plan.json"), JSON.stringify({ ms: 20, repairs: true, ...options.tirion }));
+  writeFileSync(join(bin, "mechanic-plan.json"), JSON.stringify({ ms: 20, repairs: true, ...options.mechanic }));
 
   const pulls: FakePull[] = [];
   const calls: string[] = [];
@@ -170,7 +171,7 @@ export async function makeWorld(t: TestContext, options: WorldOptions = {}) {
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const secrets = Object.fromEntries(["ANTHROPIC_API_KEY", "GITHUB_TOKEN", "SONAR_TOKEN"].map((name) => [name, randomBytes(16).toString("hex")]));
   const settings: Settings = {
-    ...readSettings("test", root, { ...secrets, GITHUB_REPO: "me/repo", TIRION_PROGRAM: join(bin, "tirion") }),
+    ...readSettings("test", root, { ...secrets, GITHUB_REPO: "me/repo", CLAUDE_PROGRAM: join(bin, "claude") }),
     urls: { github: base, sonar: base, osv: base, registry: base },
     lastCallMs: 0,
     maxTasks: 10,

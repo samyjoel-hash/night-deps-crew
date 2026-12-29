@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { isAllowedInstall, typesPackage } from "../src/tirion/install-rule.ts";
+import { isAllowedInstall, typesPackage } from "../src/mechanic/install-rule.ts";
 
 const target = { name: "express", version: "5.3.0" };
 

@@ -24,8 +24,8 @@ const events = logOf(
   [1, "crew", "model.started", { call: "a", maxUsd: 0.05 }],
   [1, "crew", "model.finished", { call: "a", usd: 0.01 }],
   [2, "scout", "task.picked", { task: update("marked", "0.8.2", "18.4.2", ["GHSA-1", "GHSA-2"]) }, "marked-18.4.2"],
-  [2, "tirion", "tirion.started", {}, "marked-18.4.2"],
-  [5, "tirion", "tirion.finished", { planUsd: 0.36 }, "marked-18.4.2"],
+  [2, "mechanic", "mechanic.started", {}, "marked-18.4.2"],
+  [5, "mechanic", "mechanic.finished", { planUsd: 0.36 }, "marked-18.4.2"],
   [6, "keeper", "check.finished", { ok: true, files: ["demo-app/package.json", "demo-app/src/render.ts"] }, "marked-18.4.2"],
   [8, "keeper", "gate.read", { status: "OK" }, "marked-18.4.2"],
   [9, "keeper", "task.finished", { title: "Update marked from 0.8.2 to 18.4.2", result: "merged", reason: "", url: "https://example.com/pull/7" }, "marked-18.4.2"],
@@ -41,7 +41,7 @@ const events = logOf(
 test("every figure is worked out from the log", () => {
   const facts = gatherFacts(events);
   assert.deepEqual(
-    [facts.merged.length, facts.failed.length, facts.restarts, facts.fixes, facts.runMs, facts.idleMs, facts.agentUsd, facts.planUsd, facts.tirionRuns, facts.mainGate],
+    [facts.merged.length, facts.failed.length, facts.restarts, facts.fixes, facts.runMs, facts.idleMs, facts.agentUsd, facts.planUsd, facts.mechanicRuns, facts.mainGate],
     [1, 1, 1, 2, 3_600_000, 1_800_000, 0.01, 0.36, 1, "ERROR"],
   );
   assert.deepEqual(facts.merged[0]?.repaired, ["demo-app/src/render.ts"]);

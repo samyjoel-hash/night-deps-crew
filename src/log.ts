@@ -1,7 +1,7 @@
 import { closeSync, existsSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from "node:fs";
 import { dirname } from "node:path";
 
-export type Who = "crew" | "scout" | "keeper" | "tirion";
+export type Who = "crew" | "scout" | "keeper" | "mechanic";
 
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json | undefined };
 

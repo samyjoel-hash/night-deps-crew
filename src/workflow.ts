@@ -72,7 +72,7 @@ function buildRound(crew: Crew, keeper: Keeper, round: number) {
     crew.write("scout", "task.picked", { title: titleOf(chosen.task), by: chosen.by, reason: chosen.reason, task: JSON.parse(JSON.stringify(chosen.task)) }, chosen.task.id);
     return chosen;
   });
-  keeperStep("change", "Has Tirion make the change until the checks pass.", (task) => keeper.change(task));
+  keeperStep("change", "Has the mechanic make the change until the checks pass.", (task) => keeper.change(task));
   keeperStep("propose", "Opens the pull request.", (task, work) => keeper.propose(task, work));
   keeperStep("judge", "Waits for the quality gate.", (task, work) => keeper.judge(task, work));
   keeperStep("settle", "Merges or closes the pull request.", (task, work) => keeper.settle(task, work));

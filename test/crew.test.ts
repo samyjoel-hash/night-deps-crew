@@ -54,8 +54,8 @@ test("killed just after a merge, before it heard back: the merge is not repeated
   assert.equal(merged?.data.already, true);
   const starts = world.events().filter((event) => event.kind === "crew.started");
   assert.deepEqual(starts.map((event) => [event.data.start, event.data.resumesAt]), [[1, undefined], [2, "settle"]]);
-  // Tirion's finished work was saved, so it was not asked again.
-  assert.equal(world.events().filter((event) => event.kind === "tirion.started" && event.task === "beta-2.0.0").length, 2);
+  // The mechanic's finished work was saved, so it was not asked again.
+  assert.equal(world.events().filter((event) => event.kind === "mechanic.started" && event.task === "beta-2.0.0").length, 2);
 });
 
 test("killed just after opening a pull request: the same one is used, not a second", { timeout: MINUTE }, async (t) => {
@@ -78,8 +78,8 @@ test("killed just after opening a pull request: the same one is used, not a seco
   assert.deepEqual(world.events().filter((event) => event.kind === "pull.opened").map((event) => [event.data.number, event.data.reused]), [[1, true], [2, false]]);
 });
 
-test("killed again and again while Tirion works: the night still ends well", { timeout: MINUTE }, async (t) => {
-  const world = await makeWorld(t, { tirion: { ms: 400 } });
+test("killed again and again while the mechanic works: the night still ends well", { timeout: MINUTE }, async (t) => {
+  const world = await makeWorld(t, { mechanic: { ms: 400 } });
   for (let kill = 1; kill <= 3; kill += 1) {
     const run = await world.runCrew((child) => {
       setTimeout(() => child.kill("SIGKILL"), 1_200 + kill * 150);
@@ -93,7 +93,7 @@ test("killed again and again while Tirion works: the night still ends well", { t
 });
 
 test("a repair that never works closes nothing it did not open, and says why", { timeout: MINUTE }, async (t) => {
-  const world = await makeWorld(t, { tirion: { repairs: false } });
+  const world = await makeWorld(t, { mechanic: { repairs: false } });
   const { end, errors } = await world.runCrew();
   assert.equal(end, 0, errors);
   assert.deepEqual(results(world.events()), [["beta-2.0.0", "failed"], ["alpha-1.2.0", "merged"]]);
@@ -123,7 +123,7 @@ test("no gate result is not a pass", { timeout: MINUTE }, async (t) => {
 });
 
 test("a change to the tests is thrown away", { timeout: MINUTE }, async (t) => {
-  const world = await makeWorld(t, { tirion: { touchesTests: true }, settings: { maxTasks: 1 } });
+  const world = await makeWorld(t, { mechanic: { touchesTests: true }, settings: { maxTasks: 1 } });
   const { end, errors } = await world.runCrew();
   assert.equal(end, 0, errors);
   assert.deepEqual(results(world.events()), [["beta-2.0.0", "failed"]]);

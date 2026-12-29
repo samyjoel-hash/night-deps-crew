@@ -11,9 +11,9 @@ import type { Data } from "./log.ts";
 import { withoutSecrets } from "./settings.ts";
 import { type Gate, Sonar } from "./sonar.ts";
 import { type Task, titleOf } from "./tasks.ts";
-import { firstPrompt, repairPrompt } from "./tirion/prompts.ts";
-import { runTirion } from "./tirion/runner.ts";
-import { readTests } from "./tirion/stream.ts";
+import { firstPrompt, repairPrompt } from "./mechanic/prompts.ts";
+import { runMechanic } from "./mechanic/runner.ts";
+import { readTests } from "./mechanic/stream.ts";
 
 /** How far a task has come. It is saved after every step, so it holds only plain data. */
 export interface Work {
@@ -28,7 +28,7 @@ export interface Work {
 
 const NETWORK_TROUBLE = /ENOTFOUND|ETIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|network timeout|503 Service|429 Too Many/i;
 
-/** Keeper: has Tirion make every change, and lets a change into main only when the tests and the quality gate pass. */
+/** Keeper: has the mechanic make every change, and lets a change into main only when the tests and the quality gate pass. */
 export class Keeper {
   readonly #crew: Crew;
   readonly git: Git;
@@ -51,7 +51,7 @@ export class Keeper {
     return `${this.#crew.dir.split("/").at(-1)}/${task.id}`;
   }
 
-  /** Step 1: Tirion makes the change in a fresh working copy, until Keeper's own checks pass. Repeatable from the start. */
+  /** Step 1: the mechanic makes the change in a fresh working copy, until Keeper's own checks pass. Repeatable from the start. */
   async change(task: Task): Promise<Work> {
     const branch = this.branchOf(task);
     const { copy, base } = await patiently(this.#crew, "keeper", task.id, () => this.git.startBranch(task.id, branch));
@@ -74,7 +74,7 @@ export class Keeper {
     return { ...work, pull: pull.number, url: pull.url };
   }
 
-  /** Step 3: waits for SonarQube's verdict on exactly this commit. A failed gate goes back to Tirion. */
+  /** Step 3: waits for SonarQube's verdict on exactly this commit. A failed gate goes back to the mechanic. */
   async judge(task: Task, work: Work): Promise<Work> {
     if (work.verdict !== "go") return work;
     const copy = this.git.copyOf(task.id);
@@ -149,7 +149,7 @@ export class Keeper {
     let next = prompt;
     let reason = "";
     for (let attempt = 1; attempt <= tries; attempt += 1) {
-      const note = await this.#askTirion(task, copy, next);
+      const note = await this.#askMechanic(task, copy, next);
       const problem = await patiently(this.#crew, "keeper", task.id, () => this.#inspect(task, copy, work));
       if (!problem) return { ...work, sha: await this.git.commit(copy, titleOf(task)) };
       reason = problem;
@@ -159,18 +159,17 @@ export class Keeper {
     return { ...work, verdict: "failed", reason: reason.split("\n")[0] ?? reason };
   }
 
-  /** One Tirion run that counts. A used-up quota or a busy service is waited out and costs the task nothing. */
-  async #askTirion(task: Task, copy: string, prompt: string): Promise<string> {
+  /** One mechanic run that counts. A used-up quota or a busy service is waited out and costs the task nothing. */
+  async #askMechanic(task: Task, copy: string, prompt: string): Promise<string> {
     const { settings, dir, write, events } = this.#crew;
-    return patiently(this.#crew, "tirion", task.id, async () => {
-      const attempt = events().filter((event) => event.kind === "tirion.started" && event.task === task.id).length + 1;
-      const recording = join(dir, "tirion", `${task.id}-${attempt}.jsonl`);
+    return patiently(this.#crew, "mechanic", task.id, async () => {
+      const attempt = events().filter((event) => event.kind === "mechanic.started" && event.task === task.id).length + 1;
+      const recording = join(dir, "mechanic", `${task.id}-${attempt}.jsonl`);
       const install = task.type === "update" ? { name: task.name, version: task.to } : undefined;
-      const result = await runTirion(settings, { copy, task: task.id, attempt, prompt, recording, timeoutMs: settings.tirion.timeoutMs, ...(install ? { install } : {}) }, write);
-      if (result.ending === "quota") throw new RetryLater(`Tirion's quota is used up: ${result.message}`, result.resetAt ?? new Date(Date.now() + settings.pauseMs * 30));
-      if (result.ending === "offline") throw new RetryLater(`Tirion could not reach its model: ${result.message}`);
+      const result = await runMechanic(settings, { copy, task: task.id, attempt, prompt, recording, timeoutMs: settings.mechanic.timeoutMs, ...(install ? { install } : {}) }, write);
+      if (result.ending === "quota") throw new RetryLater(`The Claude plan's quota is used up: ${result.message}`, result.resetAt ?? new Date(Date.now() + settings.pauseMs * 30));
+      if (result.ending === "offline") throw new RetryLater(`Claude Code could not reach its model: ${result.message}`);
       if (result.ending === "timeout") return "The last try ran out of time. ";
-      if (result.ending === "refused") return "The last try was stopped because it asked for a permission nobody can give at night. ";
       return "";
     });
   }
@@ -221,6 +220,6 @@ export class Keeper {
       task.type === "sonar"
         ? `Fixes SonarQube issue \`${task.rule}\` in \`${task.file}\` line ${task.line}: ${task.message}`
         : [`Moves \`${task.name}\` from ${task.from} to ${task.to}.`, ...task.fixes.map((fix) => `- Fixes ${fix.id}: ${fix.summary}`)].join("\n");
-    return `${what}\n\nThe change was made by Tirion and checked by Keeper, the night crew's second agent. It is merged only if the tests and the SonarQube quality gate pass for its exact commit.`;
+    return `${what}\n\nThe change was made by Claude Code and checked by Keeper, the night crew's second agent. It is merged only if the tests and the SonarQube quality gate pass for its exact commit.`;
   }
 }

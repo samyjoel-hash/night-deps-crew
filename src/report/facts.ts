@@ -31,7 +31,7 @@ export interface Facts {
   spendCapUsd: number;
   modelCalls: number;
   planUsd: number;
-  tirionRuns: number;
+  mechanicRuns: number;
   mainGate: string;
   mainGateFailed: string[];
 }
@@ -99,8 +99,8 @@ export function gatherFacts(events: readonly LogEvent[]): Facts {
     agentUsd: spentUsd(events),
     spendCapUsd: number(starts.at(-1)?.data.spendCapUsd),
     modelCalls: events.filter((event) => event.kind === "model.started").length,
-    planUsd: events.filter((event) => event.kind === "tirion.finished").reduce((sum, event) => sum + number(event.data.planUsd), 0),
-    tirionRuns: events.filter((event) => event.kind === "tirion.started").length,
+    planUsd: events.filter((event) => event.kind === "mechanic.finished").reduce((sum, event) => sum + number(event.data.planUsd), 0),
+    mechanicRuns: events.filter((event) => event.kind === "mechanic.started").length,
     mainGate,
     mainGateFailed,
   };

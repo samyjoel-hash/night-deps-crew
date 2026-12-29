@@ -2,11 +2,12 @@ import { type Task, titleOf } from "../tasks.ts";
 import { typesPackage } from "./install-rule.ts";
 
 const RULES = `Rules:
-- Work only in demo-app/. Never change anything under demo-app/test/: the tests describe the behaviour to keep.
+- You are in demo-app/ already, and every command runs there. Work only in it. Never change anything under demo-app/test/: the tests describe the behaviour to keep.
 - Do not weaken a check or a type to make an error go away, and keep every safety property the code has.
 - Do not change the "scripts" in package.json.
-- Run the checks in demo-app with exactly "npm run check", without filters, so every test result is shown.
+- Run the checks with exactly "npm run check", without filters, so every test result is shown.
 - Finish when "npm run check" passes. Do not commit, push or create branches.
+- The npm commands named here are the only ones allowed. Read, search and edit with the file tools.
 - Nobody is there to answer questions. If a command is refused, go on without it.`;
 
 function goal(task: Task): string {
@@ -19,8 +20,8 @@ Fix the cause the rule describes with the smallest sound change. Do not silence 
   const types = typesPackage(task.name);
   return `${titleOf(task)} in demo-app/, then repair whatever the update breaks.
 
-- In demo-app, run this command alone: npm install ${task.name}@${task.to} --save-exact --ignore-scripts --no-fund --no-audit
-- If ${task.name} now ships its own types and ${types} is installed, remove ${types}. If its types no longer fit, install an exact version of ${types} that does.
+- Run this command alone: npm install ${task.name}@${task.to} --save-exact --ignore-scripts --no-fund --no-audit
+- If ${task.name} now ships its own types and ${types} is installed, run this command alone: npm uninstall ${types}. If its types no longer fit, install an exact version of ${types} that does.
 - Change no other dependency. Change the app's code only where the update needs it.`;
 }
 

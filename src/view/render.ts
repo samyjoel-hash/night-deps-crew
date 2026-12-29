@@ -12,7 +12,7 @@ const bold = paint("1");
 export const ACTORS: Record<Actor, { name: string; job: string; banner: (text: string) => string }> = {
   scout: { name: "SCOUT", job: "finds the work", banner: paint("1;30;46") },
   keeper: { name: "KEEPER", job: "checks and merges", banner: paint("1;30;43") },
-  tirion: { name: "TIRION", job: "repairs the code", banner: paint("1;37;45") },
+  mechanic: { name: "MECHANIC", job: "repairs the code", banner: paint("1;37;45") },
 };
 
 /** Text from a log can hold anything. Control characters are dropped, so it can never steer the terminal. */
@@ -95,7 +95,7 @@ export class Renderer {
       case "check.finished":
         return [`My own check, ${list(data, "files").length} files changed.`, ...this.#tests(data)];
       case "change.rejected":
-        return [red(`Sent back to Tirion: ${text(data, "reason").split("\n")[0]}`)];
+        return [red(`Sent back to the mechanic: ${text(data, "reason").split("\n")[0]}`)];
       case "pull.opened":
         return [`Pull request #${text(data, "number")} ${data.reused ? "found again" : "opened"}: ${text(data, "url")}`];
       case "gate.waiting":
@@ -112,21 +112,21 @@ export class Renderer {
         return [`Voice note recorded, ${Number(data.seconds).toFixed(1)} seconds.`];
       case "report.written":
         return [bold("The morning report is written.")];
-      case "tirion.started":
+      case "mechanic.started":
         return [bold(`Run ${text(data, "attempt")} with ${text(data, "model")}`)];
-      case "tirion.says":
+      case "mechanic.says":
         return text(data, "text").split("\n");
-      case "tirion.runs":
+      case "mechanic.runs":
         return [dim(`$ ${text(data, "what").split("\n")[0]?.slice(0, 160)}`)];
-      case "tirion.edit":
+      case "mechanic.edit":
         return [bold(text(data, "file")), ...diffLines(typeof data.diff === "string" ? data.diff : "")];
-      case "tirion.tests":
+      case "mechanic.tests":
         return this.#tests(data);
-      case "tirion.refused":
+      case "mechanic.refused":
         return [red(`Not allowed: ${text(data, "reason")}`)];
-      case "tirion.waits":
+      case "mechanic.waits":
         return [dim(`The model is busy: ${text(data, "reason")}`)];
-      case "tirion.finished":
+      case "mechanic.finished":
         return [text(data, "ending") === "done" ? green("Finished.") : red(`Ended: ${text(data, "ending")} ${text(data, "message")}`)];
       default:
         return [dim(kind)];

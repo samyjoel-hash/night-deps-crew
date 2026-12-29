@@ -12,13 +12,13 @@ export interface Settings {
   repo: string;
   sonarProject: string;
   model: string;
-  tirion: { program: string; profile: string; model: string; timeoutMs: number };
+  mechanic: { program: string; model: string; timeoutMs: number };
   shiftMs: number;
   /** No new task starts this close to the end of the shift. */
   lastCallMs: number;
   maxTasks: number;
   spendCapUsd: number;
-  /** Times Tirion may try to repair one task after its first change. */
+  /** Times the mechanic may try to repair one task after its first change. */
   repairs: number;
   gateTimeoutMs: number;
   idleMs: number;
@@ -64,11 +64,10 @@ export function readSettings(mode: Mode, root: string, env: Env = process.env): 
     repo: env.GITHUB_REPO?.trim() || "samyjoel-hash/night-deps-crew",
     sonarProject: env.SONAR_PROJECT_KEY?.trim() || "samyjoel-hash_night-deps-crew",
     model: "claude-sonnet-5-5",
-    tirion: {
-      program: env.TIRION_PROGRAM?.trim() || "tirion",
-      profile: env.TIRION_PROFILE?.trim() || "claude-plan",
+    mechanic: {
+      program: env.CLAUDE_PROGRAM?.trim() || "claude",
       model: "claude-sonnet-5-5",
-      timeoutMs: positive(env, "TIRION_TIMEOUT_MINUTES", test ? 6 : 15) * MINUTE,
+      timeoutMs: positive(env, "MECHANIC_TIMEOUT_MINUTES", test ? 6 : 15) * MINUTE,
     },
     shiftMs: test ? positive(env, "TEST_MINUTES", 15) * MINUTE : positive(env, "NIGHT_HOURS", 7) * 60 * MINUTE,
     lastCallMs: (test ? 4 : 20) * MINUTE,
@@ -92,7 +91,7 @@ export function secretsOf(settings: Settings): string[] {
   return [settings.anthropicKey, settings.githubToken, settings.sonarToken];
 }
 
-/** The environment for tools that must never see the crew's secrets: Tirion, npm and the demo app's tests. */
+/** The environment for tools that must never see the crew's secrets: Claude Code, npm and the demo app's tests. */
 export function withoutSecrets(env: Env = process.env): NodeJS.ProcessEnv {
   const { ANTHROPIC_API_KEY: _a, GITHUB_TOKEN: _g, SONAR_TOKEN: _s, ...rest } = env;
   return { ...rest, npm_config_ignore_scripts: "true", npm_config_save_exact: "true" };

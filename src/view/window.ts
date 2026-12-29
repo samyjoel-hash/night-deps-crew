@@ -1,4 +1,4 @@
-// One live window: node src/view/window.ts scout|keeper|tirion. It only reads the log, so closing it changes nothing.
+// One live window: node src/view/window.ts scout|keeper|mechanic. It only reads the log, so closing it changes nothing.
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { ACTORS, type Actor, Renderer } from "./render.ts";
@@ -12,7 +12,7 @@ function isActor(value: string | undefined): value is Actor {
 }
 
 const actor = process.argv[2];
-if (!isActor(actor)) throw new Error("Say which window to show: scout, keeper or tirion.");
+if (!isActor(actor)) throw new Error("Say which window to show: scout, keeper or mechanic.");
 const { name, job, banner } = ACTORS[actor];
 const out = process.stdout;
 

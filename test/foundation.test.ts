@@ -8,7 +8,8 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test, type TestContext } from "node:test";
-import { runCommand, stopLeftover } from "../src/command.ts";
+import { setTimeout as sleep } from "node:timers/promises";
+import { isRunning, runCommand, stopLeftover } from "../src/command.ts";
 import { readJson, writeJson } from "../src/files.ts";
 import { Refused, requestJson, RetryLater } from "../src/http.ts";
 import { NightLog, readLog } from "../src/log.ts";
@@ -70,10 +71,14 @@ test("a command reports its lines, output and exit code", async (t) => {
 
 test("a command that hangs is stopped with everything it started", async (t) => {
   const dir = tempDir(t);
-  const result = await runCommand("/bin/sh", ["-c", "sleep 60 & echo $!; wait"], { cwd: dir, timeoutMs: 300, pidFile: join(dir, "pid.json") });
+  const result = await runCommand("/bin/sh", ["-c", "sleep 60 & echo $!; wait"], { cwd: dir, timeoutMs: 1_000, pidFile: join(dir, "pid.json") });
   assert.equal(result.timedOut, true);
   assert.ok(result.ms < 10_000);
-  assert.throws(() => process.kill(Number(result.stdout.trim()), 0));
+  const pid = Number(result.stdout.trim());
+  assert.ok(pid > 0);
+  // The system may take a moment to clear away a process that was just stopped.
+  for (let tries = 0; tries < 40 && isRunning({ pid, started: "" }); tries += 1) await sleep(50);
+  assert.throws(() => process.kill(pid, 0));
   assert.equal(existsSync(join(dir, "pid.json")), false);
 });
 

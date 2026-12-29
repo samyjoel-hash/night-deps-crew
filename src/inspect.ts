@@ -1,6 +1,6 @@
 import { APP } from "./git.ts";
 import type { Task } from "./tasks.ts";
-import { typesPackage } from "./tirion/install-rule.ts";
+import { typesPackage } from "./mechanic/install-rule.ts";
 
 export interface Manifest {
   scripts?: Record<string, string>;

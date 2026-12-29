@@ -10,23 +10,23 @@ import { latestLog, Tail } from "../src/view/tail.ts";
 const event = (who: Who, kind: string, data: Data = {}, task = "marked-18.4.2"): LogEvent => ({ seq: 1, at: "2026-12-20T22:00:00.000Z", who, kind, data, task });
 
 test("each window shows only its own work, and the task it is on", () => {
-  const window = new Renderer("tirion");
+  const window = new Renderer("mechanic");
   assert.deepEqual(window.render(event("keeper", "gate.read", { status: "OK" })), []);
   assert.equal(window.task, "");
-  assert.match(window.render(event("tirion", "tirion.started", { attempt: 1, model: "claude-sonnet-5-5" })).join(), /Run 1 with claude-sonnet-5-5/);
+  assert.match(window.render(event("mechanic", "mechanic.started", { attempt: 1, model: "claude-sonnet-5-5" })).join(), /Run 1 with claude-sonnet-5-5/);
   assert.equal(window.task, "marked-18.4.2");
 });
 
 test("an edit shows the file, then removed lines in red and added lines in green", () => {
   const diff = "--- a/src/render.ts\n+++ b/src/render.ts\n@@ -1 +1 @@\n-old\n+new\n";
-  const lines = new Renderer("tirion").render(event("tirion", "tirion.edit", { file: "src/render.ts", diff }));
+  const lines = new Renderer("mechanic").render(event("mechanic", "mechanic.edit", { file: "src/render.ts", diff }));
   assert.match(lines[0] ?? "", /src\/render\.ts/);
   assert.deepEqual(lines.slice(2).map((line) => line.trim()), [red("-old"), green("+new")]);
 });
 
 test("failing tests are red, and are shown again when they turn green", () => {
-  const window = new Renderer("tirion");
-  const tests = (...results: [string, boolean][]) => window.render(event("tirion", "tirion.tests", { tests: results.map(([name, ok]) => ({ name, ok })) })).join("\n");
+  const window = new Renderer("mechanic");
+  const tests = (...results: [string, boolean][]) => window.render(event("mechanic", "mechanic.tests", { tests: results.map(([name, ok]) => ({ name, ok })) })).join("\n");
   assert.ok(tests(["links", true], ["breaks", false], ["test/a.test.ts", false]).includes(red("✖ breaks")));
   const after = tests(["links", true], ["breaks", true]);
   assert.ok(after.includes(green("✔ breaks (was red)")));

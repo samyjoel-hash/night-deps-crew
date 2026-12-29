@@ -8,7 +8,7 @@ import { loadEnvFile, readSettings } from "./settings.ts";
 process.env.OMEGA_TELEMETRY = "0";
 const root = join(import.meta.dirname, "..");
 loadEnvFile(root);
-// A person stopping the crew also stops the command it is running, such as Tirion, which has its own process group.
+// A person stopping the crew also stops the command it is running, such as the mechanic, which has its own process group.
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
   process.once(signal, () => {
     stopLeftover(join(root, ".night", "running.json"));
